@@ -1,0 +1,23 @@
+<%- include("partials/header") %>
+<h1 class="h3 mb-3">Book a Check-up Slot</h1>
+<form method="get" action="/book" class="row g-2 mb-3">
+  <div class="col-auto"><label class="visually-hidden" for="date">Date</label>
+    <input class="form-control" type="date" id="date" name="date" value="<%= date %>" min="<%= min %>" max="<%= max %>"></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Show slots</button></div>
+</form>
+<div class="row g-3">
+  <% slots.forEach(s => { %>
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="card h-100"><div class="card-body text-center">
+        <h2 class="h5"><%= s.time %></h2>
+        <p class="mb-2 <%= s.past ? 'text-muted' : (s.left ? 'text-success' : 'text-danger') %>"><%= s.past ? 'Passed' : (s.left ? s.left + ' left' : 'Full') %></p>
+        <form method="post" action="/book">
+          <input type="hidden" name="slot_date" value="<%= date %>">
+          <input type="hidden" name="slot_time" value="<%= s.time %>">
+          <button class="btn btn-primary w-100" <%= (s.left && !s.past) ? '' : 'disabled' %>>Book</button>
+        </form>
+      </div></div>
+    </div>
+  <% }) %>
+</div>
+<%- include("partials/footer") %>

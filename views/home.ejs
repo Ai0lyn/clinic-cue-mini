@@ -1,0 +1,16 @@
+<%- include("partials/header") %>
+<div class="p-5 mb-4 bg-white rounded-3 border text-center">
+  <h1 class="fw-bold">Welcome to Clinic Cue</h1>
+  <p class="lead text-primary fw-semibold">Skip the line, not the care.</p>
+  <p>Book your check-up, see your queue position, and check in with a QR code.</p>
+  <% if (!user) { %>
+    <a class="btn btn-primary btn-lg" href="/login">Log in to book</a>
+    <a class="btn btn-outline-primary btn-lg" href="/register">Create account</a>
+  <% } else if (user.role === "patient") { %>
+    <a class="btn btn-primary btn-lg" href="/book">Book a slot</a>
+    <a class="btn btn-outline-primary btn-lg" href="/my-queue">My queue</a>
+  <% } else { %>
+    <a class="btn btn-primary btn-lg" href="/staff">Open staff queue</a>
+  <% } %>
+</div>
+<%- include("partials/footer") %>

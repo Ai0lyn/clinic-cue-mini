@@ -1,0 +1,62 @@
+<%- include("partials/header") %>
+<h1 class="h3 mb-3">Today's Queue</h1>
+<div class="row g-2 mb-3 text-center">
+  <% [["Total", stats.total], ["Waiting", stats.booked], ["Checked in", stats.checked_in], ["Done", stats.done], ["Absent", stats.absent], ["Attendance", stats.attendance === null ? "-" : stats.attendance + "%"]].forEach(c => { %>
+    <div class="col-4 col-md-2"><div class="card"><div class="card-body py-2">
+      <div class="fs-4 fw-bold"><%= c[1] %></div><div class="small text-muted"><%= c[0] %></div>
+    </div></div></div>
+  <% }) %>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-12 col-md-6"><div class="card"><div class="card-body">
+    <h2 class="h6">Now serving</h2>
+    <% if (serving) { %>
+      <p class="fs-5 mb-2"><%= serving.name %> <small class="text-muted">(<%= serving.slot_time %>)</small></p>
+      <form method="post" action="/staff/<%= serving.id %>/status" class="d-inline">
+        <input type="hidden" name="status" value="done"><button class="btn btn-success btn-sm">Mark done</button></form>
+    <% } else { %><p class="mb-2 text-muted">Nobody is being served.</p><% } %>
+    <form method="post" action="/staff/call-next" class="mt-2"><button class="btn btn-primary">Call next patient</button></form>
+  </div></div></div>
+  <div class="col-12 col-md-6"><div class="card"><div class="card-body">
+    <h2 class="h6">Verify QR (manual)</h2>
+    <p class="small text-muted mb-2">Scanning with a phone camera opens the check-in link automatically. If that fails, paste the code here.</p>
+    <form method="post" action="/staff/checkin" class="d-flex gap-2">
+      <input class="form-control" name="token" placeholder="QR token or link" required>
+      <button class="btn btn-outline-primary">Check in</button>
+    </form>
+  </div></div></div>
+</div>
+<div class="table-responsive">
+<table class="table table-striped bg-white align-middle">
+  <thead><tr><th>Time</th><th>Patient</th><th>Status</th><th>Action</th></tr></thead>
+  <tbody>
+  <% list.forEach(a => { %>
+    <tr>
+      <td><%= a.slot_time %></td>
+      <td><%= a.name %> <small class="text-muted"><%= a.patient_id %></small></td>
+      <td><span class="badge text-bg-secondary"><%= a.status.replace('_', ' ') %></span></td>
+      <td>
+        <% if (["booked","checked_in","called"].includes(a.status)) { %>
+          <form method="post" action="/staff/<%= a.id %>/status" class="d-inline">
+            <input type="hidden" name="status" value="absent"><button class="btn btn-outline-danger btn-sm">Absent</button></form>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+  <% if (!list.length) { %><tr><td colspan="4" class="text-center text-muted">No appointments today.</td></tr><% } %>
+  </tbody>
+</table>
+</div>
+<h2 class="h5 mt-4">Last 7 days report</h2>
+<div class="table-responsive">
+<table class="table table-sm bg-white">
+  <thead><tr><th>Date</th><th>Total</th><th>Done</th><th>Absent</th><th>Cancelled</th></tr></thead>
+  <tbody>
+  <% history.forEach(h => { %>
+    <tr><td><%= h.slot_date %></td><td><%= h.total %></td><td><%= h.done %></td><td><%= h.absent %></td><td><%= h.cancelled %></td></tr>
+  <% }) %>
+  <% if (!history.length) { %><tr><td colspan="5" class="text-center text-muted">No data yet.</td></tr><% } %>
+  </tbody>
+</table>
+</div>
+<%- include("partials/footer") %>

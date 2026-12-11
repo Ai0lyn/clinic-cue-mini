@@ -1,0 +1,40 @@
+<%- include("partials/header") %>
+<h1 class="h3 mb-3">My Queue</h1>
+<% if (!appointments.length) { %>
+  <p>No upcoming bookings. <a href="/book">Book a slot</a>.</p>
+<% } %>
+<div class="row g-3">
+<% appointments.forEach(a => { %>
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5"><%= a.slot_date %> &middot; <%= a.slot_time %></h2>
+      <% if (a.status === "booked" && a.minutesLeft > 0) { %><p class="text-muted small mb-2">Starts in <%= a.gapText %></p><% } %>
+      <p>Status: <span class="badge text-bg-secondary"><%= a.status.replace('_', ' ') %></span></p>
+      <% if (a.status === "called") { %>
+        <div class="alert alert-success">It is your turn. Please proceed to the doctor.</div>
+      <% } else if (a.position !== null) { %>
+        <p class="fs-5 mb-2">Queue position: <strong>#<%= a.position %></strong></p>
+        <% if (a.status === "checked_in" && a.position <= 2) { %>
+          <div class="alert alert-warning">Almost your turn! Please return to the waiting area.</div>
+        <% } else if (a.status === "booked" && a.minutesLeft <= 30) { %>
+          <div class="alert alert-info"><%= a.minutesLeft >= 0 ? "Your slot starts in " + a.gapText + "." : "Your slot time passed " + a.gapText + " ago." %> Please go to the clinic and show your QR code to check in.</div>
+        <% } else if (a.status === "booked") { %>
+          <p class="text-muted small">Your slot is in <strong><%= a.gapText %></strong>. You'll be notified when it is close.</p>
+        <% } %>
+      <% } %>
+      <% if (a.qr) { %>
+        <div class="text-center mb-2">
+          <img src="<%= a.qr %>" alt="QR code for check-in" class="img-fluid">
+          <div class="small text-muted">Show this to clinic staff to check in.</div>
+          <div class="small text-break">Code: <code><%= a.qr_token %></code></div>
+        </div>
+      <% } %>
+      <% if (a.status === "booked") { %>
+        <form method="post" action="/appointments/<%= a.id %>/cancel"><button class="btn btn-outline-danger btn-sm">Cancel</button></form>
+      <% } %>
+    </div></div>
+  </div>
+<% }) %>
+</div>
+<p class="text-muted small mt-3">This page refreshes automatically.</p>
+<%- include("partials/footer") %>
