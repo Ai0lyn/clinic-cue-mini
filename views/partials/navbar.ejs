@@ -1,0 +1,45 @@
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container flex-wrap">
+        <a class="navbar-brand fw-bold me-3 order-1" href="/">Clinic Cue</a>
+
+        <ul class="navbar-nav flex-row gap-1 order-3 order-md-2 w-100 w-md-auto">
+            <li class="nav-item"><a class="nav-link px-2 <%= active === 'home' ? 'active' : '' %>" href="/">Home</a></li>
+            <li class="nav-item"><a class="nav-link px-2 <%= active === 'services' ? 'active' : '' %>" href="/services">Services</a></li>
+            <li class="nav-item"><a class="nav-link px-2 <%= active === 'about' ? 'active' : '' %>" href="/about">About</a></li>
+        </ul>
+
+        <div class="dropdown order-2 order-md-3 ms-auto">
+            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                &#9776; Menu
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <% if (user && user.role === "patient") { %>
+                    <li><a class="dropdown-item <%= active === 'schedule' ? 'active' : '' %>" href="/schedule">Schedule and Book</a></li>
+                    <li><a class="dropdown-item <%= active === 'queue' ? 'active' : '' %>" href="/my-queue">My Queue</a></li>
+                    <li><a class="dropdown-item <%= active === 'records' ? 'active' : '' %>" href="/records">My Records</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                <% } %>
+                <% if (user && user.role === "staff") { %>
+                    <li><a class="dropdown-item <%= active === 'staff' ? 'active' : '' %>" href="/staff">Staff Queue</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                <% } %>
+                <% if (user) { %>
+                    <li><span class="dropdown-item-text small text-muted"><%= user.name %> (<%= user.patient_id %>)</span></li>
+                    <li>
+                        <form method="post" action="/logout" class="px-3 pb-1">
+                            <button class="btn btn-outline-secondary btn-sm w-100">Log out</button>
+                        </form>
+                    </li>
+                <% } else { %>
+                    <li><a class="dropdown-item" href="/login">Log in</a></li>
+                    <li><a class="dropdown-item" href="/register">Register</a></li>
+                <% } %>
+            </ul>
+        </div>
+    </div>
+</nav>
+<main class="container my-4 flex-grow-1">
+<% if (typeof flash !== "undefined" && flash) { %>
+    <div class="alert alert-<%= flash.type %>" role="alert"><%= flash.text %></div>
+<% } %>

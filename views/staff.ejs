@@ -1,4 +1,6 @@
-<%- include("partials/header") %>
+<%- include("partials/head", { title: "Staff Queue" }) %>
+<%- include("partials/navbar", { active: "staff" }) %>
+
 <h1 class="h3 mb-3">Today's Queue</h1>
 <div class="row g-2 mb-3 text-center">
   <% [["Total", stats.total], ["Waiting", stats.booked], ["Checked in", stats.checked_in], ["Done", stats.done], ["Absent", stats.absent], ["Attendance", stats.attendance === null ? "-" : stats.attendance + "%"]].forEach(c => { %>

@@ -1,14 +1,16 @@
-<%- include("partials/header") %>
+<%- include("partials/head", { title: "My Queue" }) %>
+<%- include("partials/navbar", { active: "queue" }) %>
+
 <h1 class="h3 mb-3">My Queue</h1>
 <% if (!appointments.length) { %>
-  <p>No upcoming bookings. <a href="/book">Book a slot</a>.</p>
+  <p>No upcoming bookings. <a href="/schedule">Book a slot</a>.</p>
 <% } %>
 <div class="row g-3">
 <% appointments.forEach(a => { %>
   <div class="col-12 col-md-6 col-lg-4">
     <div class="card h-100"><div class="card-body">
       <h2 class="h5"><%= a.slot_date %> &middot; <%= a.slot_time %></h2>
-      <% if (a.status === "booked" && a.minutesLeft > 0) { %><p class="text-muted small mb-2">Starts in <%= a.gapText %></p><% } %>
+      <% if (a.status === "booked" && a.minutesLeft > 0 && a.position === null) { %><p class="text-muted small mb-2">Starts in <%= a.gapText %></p><% } %>
       <p>Status: <span class="badge text-bg-secondary"><%= a.status.replace('_', ' ') %></span></p>
       <% if (a.status === "called") { %>
         <div class="alert alert-success">It is your turn. Please proceed to the doctor.</div>
@@ -21,6 +23,8 @@
         <% } else if (a.status === "booked") { %>
           <p class="text-muted small">Your slot is in <strong><%= a.gapText %></strong>. You'll be notified when it is close.</p>
         <% } %>
+      <% } else if (a.status === "booked") { %>
+        <p class="text-muted small mb-2">Your queue position will be shown on the day of your appointment (<%= a.slot_date %>). Show the QR code below when you arrive.</p>
       <% } %>
       <% if (a.qr) { %>
         <div class="text-center mb-2">

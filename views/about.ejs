@@ -1,0 +1,28 @@
+<%- include("partials/head", { title: "About" }) %>
+<%- include("partials/navbar", { active: "about" }) %>
+
+<h1 class="mb-4">About</h1>
+
+<div class="row g-4 align-items-center">
+    <div class="col-12 col-md-4">
+        <div class="bg-light border rounded d-flex align-items-center justify-content-center"
+             style="height:180px;">Image / Icon</div>
+    </div>
+    <div class="col-12 col-md-8">
+        <p class="lead">Welcome to Clinic Cue</p>
+        <p>This web application helps patients avoid long clinic lines by booking
+           appointments and tracking their queue position. It provides a simple and
+           efficient way to manage clinic visits.</p>
+        <p class="mb-1 fw-semibold">How it works</p>
+        <ol>
+            <li>Register and log in with your Patient ID.</li>
+            <li>Book a time slot and get your QR code.</li>
+            <li>Show the QR code at the clinic so staff can check you in.</li>
+            <li>Watch your queue position and wait for the &ldquo;almost your turn&rdquo; notice.</li>
+        </ol>
+    </div>
+</div>
+
+<a href="/" class="btn btn-outline-secondary mt-4">Return To Home</a>
+
+<%- include("partials/footer") %>

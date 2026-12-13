@@ -3,8 +3,6 @@ const bcrypt = require("bcryptjs");
 const db = require("../db");
 const router = express.Router();
 
-router.get("/", (req, res) => res.render("home", { title: "Home" }));
-
 router.get("/register", (req, res) => res.render("register", { title: "Register", errors: {}, form: {} }));
 
 router.post("/register", (req, res) => {

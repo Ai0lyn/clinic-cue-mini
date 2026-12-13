@@ -17,10 +17,14 @@ For phone scanning, set `BASE_URL` to your PC's LAN IP.
 ## Lab mapping
 | Lab | Where |
 |---|---|
+| 3 Routing and views | `app.js` (Home, About, Services routes passing data to EJS), `views/partials/` (head, navbar, footer), `404.ejs` |
+| 4 Responsive UI | Bootstrap grid and navbar in `views/`, `public/css/style.css` |
+| 5 Client-side validation and DOM events | `public/js/validate.js` (register, login), `public/js/schedule.js` (date check, hide-full filter, live estimated start time) |
 | 6 Server-side | `routes/`, `app.js`, GET/POST, `.env` config |
 | 7 Database CRUD | `db.js`, parameterized queries in routes |
 | 8 Validation/errors | `routes/auth.js`, `lib/queue.js`, error handler in `app.js` |
-| 9/10 REST | `routes/api.js` (build); test in Postman |
+| 9 Consume an API | `lib/externalApi.js` (Nager.Date public holidays API on the Home page, with timeout, error and no-data handling) |
+| 10 Build REST API | `routes/api.js`; Postman collection in `postman/` |
 | 11 Auth | `middleware/auth.js`, bcrypt hashing, roles patient/staff |
 | Dashboard/report | staff page summary cards + 7-day report (`routes/staff.js`) |
 | 12 Deployment | `.env.example`, `.gitignore`, checklist below |
@@ -38,7 +42,7 @@ For phone scanning, set `BASE_URL` to your PC's LAN IP.
 ## Role / access test matrix
 | Action | Guest | Patient | Staff |
 |---|---|---|---|
-| /book, /my-queue | redirect to login | allowed | 403 |
+| /schedule, /my-queue, /records | redirect to login | allowed | 403 |
 | /staff, /staff/checkin/:token | redirect to login | 403 | allowed |
 | PATCH status API | 401 | 403 | 200 |
 | View another patient's appointment | 401 | 403 | 200 |
@@ -50,3 +54,6 @@ For phone scanning, set `BASE_URL` to your PC's LAN IP.
 - [ ] `BASE_URL` matches the deployed address
 - [ ] Smoke test: register, login, book, QR check-in, call next, done
 - [ ] Deployment address / server path written here: ________
+
+## Optional settings
+`HOLIDAY_COUNTRY` (default `PH`) and `HOLIDAYS_API_BASE` in `.env` change the holidays API. Set `HOLIDAYS_API_BASE` to a bad address to demonstrate the error handling (Lab 9 evidence), then remove it.

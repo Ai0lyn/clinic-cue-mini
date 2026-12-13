@@ -1,0 +1,85 @@
+:root {
+    --bs-primary: #4a7fb0;
+    --bs-primary-rgb: 74, 127, 176;
+    --bs-link-color: #35628e;
+    --bs-link-color-rgb: 53, 98, 142;
+    --bs-link-hover-color: #2a4f73;
+    --bs-link-hover-color-rgb: 42, 79, 115;
+    --bs-body-bg: #f3f6fa;
+    --bs-body-color: #26323f;
+    --bs-light-rgb: 230, 237, 245;
+    --bs-border-color: #d6e0ea;
+    --shadow-soft: 0 3px 10px rgba(38, 50, 63, 0.14);
+}
+
+body {
+    font-family: Arial, sans-serif;
+    font-size: 1.05rem;
+}
+
+h1 {
+    margin-top: 10px;
+}
+
+.navbar.bg-primary {
+    background-color: #4a7fb0 !important;
+    background-image: linear-gradient(90deg, #35628e, #74a4d0);
+    box-shadow: 0 2px 8px rgba(38, 50, 63, 0.18);
+}
+
+section.bg-light {
+    background-color: #e6edf5 !important;
+    background-image: linear-gradient(160deg, #d8e4f0, #eff4fa);
+    box-shadow: var(--shadow-soft);
+}
+
+footer.bg-light {
+    background-color: #e6edf5 !important;
+}
+
+.card {
+    background-color: #ffffff;
+    border-color: #d6e0ea;
+    box-shadow: var(--shadow-soft);
+}
+
+.btn-primary {
+    --bs-btn-bg: #4a7fb0;
+    --bs-btn-border-color: #3f6e9a;
+    --bs-btn-hover-bg: #3f6e9a;
+    --bs-btn-hover-border-color: #35628e;
+    --bs-btn-active-bg: #35628e;
+    --bs-btn-active-border-color: #2f5780;
+    --bs-btn-disabled-bg: #4a7fb0;
+    --bs-btn-disabled-border-color: #4a7fb0;
+    --bs-btn-focus-shadow-rgb: 74, 127, 176;
+    background-image: linear-gradient(180deg, #74a4d0, #35628e);
+    box-shadow: 0 3px 8px rgba(74, 127, 176, 0.35);
+    transition: filter 0.15s ease;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-image: linear-gradient(180deg, #6a9ccb, #2f5780);
+    filter: brightness(0.97);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #5b6b7c;
+    --bs-btn-border-color: #a9b9c9;
+    --bs-btn-hover-bg: #5b6b7c;
+    --bs-btn-hover-border-color: #5b6b7c;
+    --bs-btn-active-bg: #4d5c6b;
+    --bs-btn-active-border-color: #4d5c6b;
+}
+
+.form-control:focus {
+    border-color: #74a4d0;
+    box-shadow: 0 0 0 0.2rem rgba(74, 127, 176, 0.22);
+}
+
+@media (min-width: 768px) {
+    .w-md-auto {
+        width: auto !important;
+    }
+}

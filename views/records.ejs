@@ -1,0 +1,28 @@
+<%- include("partials/head", { title: "Records" }) %>
+<%- include("partials/navbar", { active: "records" }) %>
+
+<h1 class="mb-4">My Records</h1>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead class="table-primary">
+            <tr><th>Date</th><th>Time</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            <% records.forEach(r => { %>
+                <tr>
+                    <td><%= r.date %></td>
+                    <td><%= r.time %></td>
+                    <td><span class="badge <%= r.badge %>"><%= r.label %></span></td>
+                </tr>
+            <% }); %>
+            <% if (!records.length) { %>
+                <tr><td colspan="3" class="text-center text-muted">No appointments yet.</td></tr>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+
+<a href="/" class="btn btn-outline-secondary mt-4">Return To Home</a>
+
+<%- include("partials/footer") %>

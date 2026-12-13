@@ -1,17 +1,35 @@
-<%- include("partials/header") %>
-<div class="row justify-content-center"><div class="col-12 col-md-6 col-lg-4">
-  <h1 class="h3 mb-3">Patient Registration</h1>
-  <form method="post" action="/register" novalidate>
-    <div class="mb-3"><label class="form-label" for="patient_id">Patient ID</label>
-      <input class="form-control <%= errors.patient_id ? 'is-invalid' : '' %>" id="patient_id" name="patient_id" value="<%= form.patient_id || '' %>">
-      <div class="invalid-feedback"><%= errors.patient_id %></div></div>
-    <div class="mb-3"><label class="form-label" for="name">Full name</label>
-      <input class="form-control <%= errors.name ? 'is-invalid' : '' %>" id="name" name="name" value="<%= form.name || '' %>">
-      <div class="invalid-feedback"><%= errors.name %></div></div>
-    <div class="mb-3"><label class="form-label" for="password">Password</label>
-      <input class="form-control <%= errors.password ? 'is-invalid' : '' %>" type="password" id="password" name="password" autocomplete="new-password">
-      <div class="invalid-feedback"><%= errors.password %></div></div>
-    <button class="btn btn-primary w-100">Create account</button>
-  </form>
-</div></div>
+<%- include("partials/head", { title: "Register" }) %>
+<%- include("partials/navbar", { active: "register" }) %>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h1 class="h3 mb-3 text-center">Patient Registration</h1>
+                <form id="registerForm" method="POST" action="/register" novalidate>
+                    <div class="mb-3">
+                        <label for="patient_id" class="form-label">Patient ID</label>
+                        <input type="text" class="form-control <%= errors.patient_id ? 'is-invalid' : '' %>" id="patient_id" name="patient_id" value="<%= form.patient_id || '' %>" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                        <div class="invalid-feedback" id="patientIdError"><%= errors.patient_id %></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control <%= errors.name ? 'is-invalid' : '' %>" id="name" name="name" value="<%= form.name || '' %>" required>
+                        <div class="invalid-feedback" id="nameError"><%= errors.name %></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control <%= errors.password ? 'is-invalid' : '' %>" id="password" name="password" autocomplete="new-password" required>
+                        <div class="invalid-feedback" id="passwordError"><%= errors.password %></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Register</button>
+                </form>
+                <p class="text-center mt-3 mb-0">Already registered? <a href="/login">Log in</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/validate.js"></script>
+
 <%- include("partials/footer") %>

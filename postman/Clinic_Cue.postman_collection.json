@@ -1,0 +1,244 @@
+{
+  "info": {
+    "name": "Clinic Cue - Lab 9 and Lab 10",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Lab 9: inspect and consume an external public API (Nager.Date public holidays). Lab 10: test the Clinic Cue REST API. Log in first so Postman stores the session cookie."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "slotDate",
+      "value": "2026-12-20"
+    },
+    {
+      "key": "slotTime",
+      "value": "09:00"
+    },
+    {
+      "key": "appointmentId",
+      "value": "1"
+    },
+    {
+      "key": "holidayYear",
+      "value": "2026"
+    }
+  ],
+  "item": [
+    {
+      "name": "Lab 9 - External API (Nager.Date public holidays)",
+      "item": [
+        {
+          "name": "GET public holidays for the Philippines (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://date.nager.at/api/v3/publicholidays/{{holidayYear}}/PH"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('body is a JSON array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('items have date and name', () => { const first = pm.response.json()[0]; pm.expect(first).to.have.property('date'); pm.expect(first).to.have.property('name'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET invalid country code (error case)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://date.nager.at/api/v3/publicholidays/{{holidayYear}}/ZZ"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error status (400 or 404)', () => pm.expect(pm.response.code).to.be.oneOf([400, 404]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lab 10 - Clinic Cue API",
+      "item": [
+        {
+          "name": "Login as staff (sets session cookie)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login"
+            },
+            "description": "Use a patient account instead to test the patient-only requests.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "patient_id",
+                  "value": "staff01"
+                },
+                {
+                  "key": "password",
+                  "value": "<your staff password>"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /api/appointments (200 when logged in, 401 when not)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /api/appointments/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "POST /api/appointments (patient, 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slot_date\": \"{{slotDate}}\",\n  \"slot_time\": \"{{slotTime}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST invalid slot (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slot_date\": \"{{slotDate}}\",\n  \"slot_time\": \"23:59\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('bad request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH status done (staff, 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/status"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"done\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH invalid status (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/status"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"flying\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/appointments/:id (patient owner, 204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}

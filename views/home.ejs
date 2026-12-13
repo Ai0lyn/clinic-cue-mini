@@ -1,16 +1,78 @@
-<%- include("partials/header") %>
-<div class="p-5 mb-4 bg-white rounded-3 border text-center">
-  <h1 class="fw-bold">Welcome to Clinic Cue</h1>
-  <p class="lead text-primary fw-semibold">Skip the line, not the care.</p>
-  <p>Book your check-up, see your queue position, and check in with a QR code.</p>
-  <% if (!user) { %>
-    <a class="btn btn-primary btn-lg" href="/login">Log in to book</a>
-    <a class="btn btn-outline-primary btn-lg" href="/register">Create account</a>
-  <% } else if (user.role === "patient") { %>
-    <a class="btn btn-primary btn-lg" href="/book">Book a slot</a>
-    <a class="btn btn-outline-primary btn-lg" href="/my-queue">My queue</a>
-  <% } else { %>
-    <a class="btn btn-primary btn-lg" href="/staff">Open staff queue</a>
-  <% } %>
-</div>
+<%- include("partials/head", { title: "Home" }) %>
+<%- include("partials/navbar", { active: "home" }) %>
+
+<section class="text-center py-5 bg-light rounded mb-4">
+    <h1 class="display-5 fw-bold">Welcome to Clinic Cue</h1>
+    <p class="lead fw-semibold text-primary">Skip the line, not the care.</p>
+
+    <% if (user && user.role === "patient") { %>
+        <p class="mb-4">Ready for your next check-up? Book a slot in a few taps and track your place in line right here.</p>
+        <a href="/schedule" class="btn btn-primary btn-lg">Book Appointment</a>
+    <% } else if (user && user.role === "staff") { %>
+        <p class="mb-4">Manage today's queue, verify QR codes and call the next patient.</p>
+        <a href="/staff" class="btn btn-primary btn-lg">Open Staff Queue</a>
+    <% } else { %>
+        <p class="mb-4">Book your check-up online, see your queue position, and spend less time in the waiting room. Log in to get started.</p>
+        <a href="/login" class="btn btn-primary btn-lg">Log in to book</a>
+    <% } %>
+</section>
+
+<% if (user && user.role === "patient") { %>
+    <% if (queue) { %>
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Next Appointment</h2>
+                    <p class="card-text fs-5"><%= queue.appointment %></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="card h-100 border-primary">
+                <div class="card-body">
+                    <h2 class="h5 card-title">Your Queue Position</h2>
+                    <% if (queue.position) { %>
+                        <p class="display-5 text-primary mb-0">#<%= queue.position %></p>
+                    <% } else { %>
+                        <p class="mb-0 text-muted">Shown on the day of your appointment.</p>
+                    <% } %>
+                    <a href="/my-queue" class="btn btn-outline-primary btn-sm mt-2">View QR code</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } else { %>
+        <p class="text-center text-muted">You have no upcoming appointments.</p>
+    <% } %>
+<% } %>
+
+<section class="mt-4">
+    <h2 class="h5">Clinic Notice</h2>
+    <div class="alert alert-warning mb-0" role="note">
+        <div class="fw-semibold">Please arrive ahead of your scheduled appointment.</div>
+        <div class="small">Patients who arrive late, or who are not present when their name is called, may be skipped in the queue or marked absent, and may need to book a new slot. Arriving early and checking in with your QR code helps keep the queue moving for everyone.</div>
+    </div>
+</section>
+
+<section class="mt-4">
+    <h2 class="h5">Upcoming Public Holidays <small class="text-muted">(Philippines)</small></h2>
+    <% if (holidays.status === "ok") { %>
+        <div class="list-group">
+            <% holidays.items.forEach(item => { %>
+                <div class="list-group-item d-flex justify-content-between align-items-start flex-wrap gap-1">
+                    <div>
+                        <div class="fw-semibold"><%= item.name %></div>
+                        <% if (item.localName && item.localName !== item.name) { %><div class="small text-muted"><%= item.localName %></div><% } %>
+                    </div>
+                    <span class="badge text-bg-primary align-self-center"><%= item.label %></span>
+                </div>
+            <% }); %>
+        </div>
+        <p class="small text-muted mt-2 mb-0">Please check with the clinic before visiting on these dates. Source: Nager.Date public holiday API.</p>
+    <% } else { %>
+        <div class="alert alert-secondary mb-0"><%= holidays.message %></div>
+    <% } %>
+</section>
+
 <%- include("partials/footer") %>
