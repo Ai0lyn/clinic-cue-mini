@@ -5,43 +5,6 @@
 
 <% if (reschedule) { %>
 <div class="alert alert-info">Choose a new slot for your booking. Your QR code stays the same. <a href="/my-queue">Cancel</a></div>
-<% } else { %>
-<section class="card mb-4" aria-labelledby="aiHeading">
-  <div class="card-body">
-    <h2 class="h5" id="aiHeading">Suggest a slot <span class="badge text-bg-info align-middle">AI-assisted</span></h2>
-    <form method="post" action="/schedule/suggest" id="aiForm" novalidate>
-      <label for="preference" class="form-label">When would you like to come?</label>
-      <div class="input-group">
-        <input class="form-control <%= ai && ai.error ? 'is-invalid' : '' %>" id="preference" name="preference" maxlength="<%= aiMaxLen %>"
-               placeholder="e.g. tomorrow morning, or Friday after 2pm" value="<%= ai ? ai.preference : '' %>" aria-describedby="aiHelp aiError">
-        <button class="btn btn-outline-primary">Suggest</button>
-      </div>
-      <div class="invalid-feedback d-block" id="aiError" role="alert"><%= ai && ai.error ? ai.error : '' %></div>
-      <div class="form-text" id="aiHelp">Only this text and the list of open times are processed. Do not enter medical or personal details.</div>
-    </form>
-
-    <% if (ai && ai.result) { %>
-      <div class="mt-3" aria-live="polite">
-        <% if (ai.result.status === "ok") { %>
-          <div class="border rounded p-3 bg-white">
-            <div class="small text-muted mb-1">AI suggestion</div>
-            <div class="fs-5 fw-semibold"><%= new Date(ai.result.slot.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) %> at <%= ai.result.slot.time %></div>
-            <% if (ai.result.reason) { %><div class="small text-muted mb-2"><%= ai.result.reason %></div><% } %>
-            <form method="post" action="/schedule" class="d-inline">
-              <input type="hidden" name="slot_date" value="<%= ai.result.slot.date %>">
-              <input type="hidden" name="slot_time" value="<%= ai.result.slot.time %>">
-              <button class="btn btn-primary btn-sm">Book this slot</button>
-            </form>
-            <a class="btn btn-outline-secondary btn-sm" href="/schedule?date=<%= ai.result.slot.date %>">View that day</a>
-          </div>
-        <% } else { %>
-          <div class="alert alert-<%= ai.result.status === 'no_match' ? 'info' : 'warning' %> mb-0"><%= ai.result.message %></div>
-        <% } %>
-      </div>
-    <% } %>
-    <p class="small text-muted mt-3 mb-0">&#9888; AI suggestions can be wrong. Check the date and time before you book. This is not medical advice. You can always choose a slot yourself below.</p>
-  </div>
-</section>
 <% } %>
 
 <form id="dateForm" method="get" action="/schedule" class="row g-2 mb-1" novalidate>

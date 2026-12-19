@@ -43,7 +43,6 @@ Staff can tap **Scan patient QR** on the staff page to scan inside the app (no c
 | 10 Build REST API | `routes/api.js`; Postman collection in `postman/` |
 | 11 Auth | `middleware/auth.js`, bcrypt hashing, roles patient/staff |
 | Dashboard/report | staff page summary cards + 7-day report (`routes/staff.js`) |
-| AI-assisted feature | `lib/ai.js`, `POST /schedule/suggest` in `routes/patient.js`, panel in `views/schedule.ejs`, `tests/ai.test.js`; integration notes, privacy, limitations and fallback in `docs/AI_INTEGRATION.md` |
 | 12 Deployment | `.env.example`, `.gitignore`, `/health` endpoint, `npm run smoke` (`scripts/smoke.js`), checklist below |
 | Mini Project tech | QR check-in (`routes/patient.js`, `routes/staff.js`) |
 
@@ -59,16 +58,12 @@ Staff can tap **Scan patient QR** on the staff page to scan inside the app (no c
 Malformed JSON bodies return `400 {"error":"Malformed JSON body."}`. Postman requests with tests are in `postman/` (import the collection; set `baseUrl`).
 
 ## Tests
-- `npm test` runs the AI module tests (no packages or network needed).
 - `npm run smoke` checks a running server (health, pages, 404, protected routes, bad JSON). Use `SMOKE_URL=https://your-address npm run smoke` for the deployed app.
-
-## AI-assisted slot suggestion
-On `/schedule`, a patient can type a preference such as "tomorrow morning". The assistant suggests one open slot, the server verifies it, and the patient still presses Book. Default `AI_MODE=mock` runs locally with no API. See `docs/AI_INTEGRATION.md` for privacy, limitations and fallback behaviour.
 
 ## Role / access test matrix
 | Action | Guest | Patient | Staff |
 |---|---|---|---|
-| /schedule, /schedule/suggest, /my-queue, /records | redirect to login | allowed | 403 |
+| /schedule, /my-queue, /records | redirect to login | allowed | 403 |
 | /staff, /staff/checkin/:token, /staff/notices, /staff/patients | redirect to login | 403 | allowed |
 | /profile | redirect to login | allowed | 403 |
 | PATCH status API | 401 | 403 | 200 |
@@ -79,7 +74,6 @@ On `/schedule`, a patient can type a preference such as "tomorrow morning". The 
 - [ ] `npm install` works on a clean folder
 - [ ] Strong `SESSION_SECRET` and staff password set (the app refuses to start in production with the default secret)
 - [ ] `NODE_ENV=production`; `COOKIE_SECURE=true` if served over HTTPS
-- [ ] `AI_MODE` set to the approved option; no `AI_MOCK_FAIL` left in `.env`; `AI_API_KEY` only in `.env`
 - [ ] `GET /health` returns 200 and `npm run smoke` passes
 - [ ] `BASE_URL` matches the deployed address
 - [ ] Smoke test: register, login, book, QR check-in, call next, done
