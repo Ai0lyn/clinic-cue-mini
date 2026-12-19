@@ -12,7 +12,7 @@
             <% records.forEach(r => { %>
                 <tr>
                     <td><%= r.date %></td>
-                    <td><%= fmtTime(r.time) %></td>
+                    <td><%= r.time %></td>
                     <td><span class="badge <%= r.badge %>"><%= r.label %></span></td>
                     <td class="text-end"><% if (r.cancelled) { %><form method="post" action="/appointments/<%= r.id %>/delete" class="d-inline"><button class="btn btn-outline-danger btn-sm">Remove</button></form><% } %></td>
                 </tr>

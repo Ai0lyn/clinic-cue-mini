@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Clinic Cue logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b8fc4"/>
+      <stop offset="1" stop-color="#1f4f85"/>
+    </linearGradient>
+  </defs>
+  <!-- rounded badge -->
+  <rect x="10" y="10" width="220" height="220" rx="56" fill="url(#bg)"/>
+  <!-- medical cross -->
+  <rect x="98" y="44" width="44" height="112" rx="10" fill="#ffffff"/>
+  <rect x="64" y="78" width="112" height="44" rx="10" fill="#ffffff"/>
+  <!-- queue cue: three dots getting lighter, like people waiting in line -->
+  <circle cx="84" cy="188" r="11" fill="#ffffff"/>
+  <circle cx="120" cy="188" r="11" fill="#ffffff" fill-opacity="0.7"/>
+  <circle cx="156" cy="188" r="11" fill="#ffffff" fill-opacity="0.4"/>
+</svg>

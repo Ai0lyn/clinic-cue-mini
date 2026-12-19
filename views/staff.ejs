@@ -1,7 +1,14 @@
 <%- include("partials/head", { title: "Staff Queue" }) %>
 <%- include("partials/navbar", { active: "staff" }) %>
 
-<h1 class="h3 mb-3">Today's Queue</h1>
+<h1 class="h3 mb-2"><%= range === "today" ? "Today's Queue" : "This Week's Queue" %></h1>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <div class="btn-group" role="group" aria-label="Choose period">
+    <a class="btn btn-sm <%= range === 'week' ? 'btn-primary' : 'btn-outline-primary' %>" href="/staff?range=week">This week</a>
+    <a class="btn btn-sm <%= range === 'today' ? 'btn-primary' : 'btn-outline-primary' %>" href="/staff?range=today">Today</a>
+  </div>
+  <span class="small text-muted"><%= range === "today" ? from : from + " to " + to %></span>
+</div>
 <div class="row g-2 mb-3 text-center">
   <% [["Total", stats.total], ["Waiting", stats.booked], ["Checked in", stats.checked_in], ["Done", stats.done], ["Absent", stats.absent], ["Attendance", stats.attendance === null ? "-" : stats.attendance + "%"]].forEach(c => { %>
     <div class="col-4 col-md-2"><div class="card"><div class="card-body py-2">
@@ -13,7 +20,7 @@
   <div class="col-12 col-md-6"><div class="card"><div class="card-body">
     <h2 class="h6">Now serving</h2>
     <% if (serving) { %>
-      <p class="fs-5 mb-2"><%= serving.name %> <small class="text-muted">(<%= fmtTime(serving.slot_time) %>)</small></p>
+      <p class="fs-5 mb-2"><%= serving.name %> <small class="text-muted">(<%= serving.slot_time %>)</small></p>
       <form method="post" action="/staff/<%= serving.id %>/status" class="d-inline">
         <input type="hidden" name="status" value="done"><button class="btn btn-success btn-sm">Mark done</button></form>
     <% } else { %><p class="mb-2 text-muted">Nobody is being served.</p><% } %>
@@ -31,22 +38,23 @@
 </div>
 <div class="table-responsive">
 <table class="table table-striped bg-white align-middle">
-  <thead><tr><th>Time</th><th>Patient</th><th>Status</th><th>Action</th></tr></thead>
+  <thead><tr><% if (range === "week") { %><th>Date</th><% } %><th>Time</th><th>Patient</th><th>Status</th><th>Action</th></tr></thead>
   <tbody>
   <% list.forEach(a => { %>
     <tr>
-      <td><%= fmtTime(a.slot_time) %></td>
+      <% if (range === "week") { %><td class="text-nowrap"><%= a.slot_date === from ? "Today" : a.slot_date.slice(5) %></td><% } %>
+      <td><%= a.slot_time %></td>
       <td><%= a.name %> <small class="text-muted"><%= a.patient_id %></small></td>
       <td><span class="badge text-bg-secondary"><%= a.status.replace('_', ' ') %></span></td>
       <td>
-        <% if (["booked","checked_in","called"].includes(a.status)) { %>
+        <% if (["booked","checked_in","called"].includes(a.status) && a.slot_date <= from) { %>
           <form method="post" action="/staff/<%= a.id %>/status" class="d-inline">
             <input type="hidden" name="status" value="absent"><button class="btn btn-outline-danger btn-sm">Absent</button></form>
         <% } %>
       </td>
     </tr>
   <% }) %>
-  <% if (!list.length) { %><tr><td colspan="4" class="text-center text-muted">No appointments today.</td></tr><% } %>
+  <% if (!list.length) { %><tr><td colspan="5" class="text-center text-muted"><%= range === "today" ? "No appointments today." : "No appointments this week." %></td></tr><% } %>
   </tbody>
 </table>
 </div>

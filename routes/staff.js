@@ -8,13 +8,17 @@ const router = express.Router();
 router.use(requireRole("staff"));
 
 router.get("/", (req, res) => {
+  // ?range=today shows only today; the default shows the whole booking week (today up to the booking limit).
+  const range = req.query.range === "today" ? "today" : "week";
+  const from = q.today();
+  const to = range === "today" ? from : q.maxDate();
   const list = db.prepare(
     `SELECT a.*, u.name, u.patient_id FROM appointments a
      JOIN users u ON u.id = a.user_id
-     WHERE a.slot_date = ? AND a.status != 'cancelled'
-     ORDER BY a.slot_time, a.id`
-  ).all(q.today());
-  const serving = list.find((a) => a.status === "called") || null;
+     WHERE a.slot_date >= ? AND a.slot_date <= ? AND a.status != 'cancelled'
+     ORDER BY a.slot_date, a.slot_time, a.id`
+  ).all(from, to);
+  const serving = list.find((a) => a.status === "called" && a.slot_date === from) || null;
 
   // Dashboard summary for today
   const stats = { total: list.length, booked: 0, checked_in: 0, called: 0, done: 0, absent: 0 };
@@ -30,7 +34,7 @@ router.get("/", (req, res) => {
      GROUP BY slot_date ORDER BY slot_date DESC`
   ).all(q.today(), q.today());
 
-  res.render("staff", { title: "Staff Queue", list, serving, stats, history });
+  res.render("staff", { title: "Staff Queue", list, serving, stats, history, range, from, to });
 });
 
 // QR scan target: the patient's QR encodes this URL. Staff must be logged in.
@@ -46,7 +50,7 @@ router.get("/checkin/:token", (req, res) => {
   else if (a.status !== "booked") flash = { type: "warning", text: `${a.name}: booking status is "${a.status}".` };
   else {
     db.prepare("UPDATE appointments SET status = 'checked_in' WHERE id = ?").run(a.id);
-    flash = { type: "success", text: `Verified and checked in: ${a.name} (${q.fmtTime(a.slot_time)}).` };
+    flash = { type: "success", text: `Verified and checked in: ${a.name} (${a.slot_time}).` };
   }
   req.session.flash = flash;
   res.redirect("/staff");

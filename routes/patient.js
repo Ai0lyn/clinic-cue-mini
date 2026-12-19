@@ -4,6 +4,7 @@ const QRCode = require("qrcode");
 const db = require("../db");
 const { requireRole } = require("../middleware/auth");
 const q = require("../lib/queue");
+const ai = require("../lib/ai");
 const router = express.Router();
 
 // Turn minutes into text like "2 hr 15 min" or "1 day 3 hr"
@@ -20,10 +21,10 @@ router.use(["/schedule", "/book", "/my-queue", "/records", "/appointments", "/pr
 // Old address kept so earlier links still work
 router.get("/book", (req, res) => res.redirect("/schedule"));
 
-function renderSchedule(res, date, status, reschedule) {
+function renderSchedule(res, date, aiState, status, reschedule) {
   res.status(status || 200).render("schedule", {
     title: "Book a Slot", capacity: q.CAPACITY, date, min: q.today(), max: q.maxDate(),
-    slots: q.slotAvailability(date), reschedule: reschedule || null
+    slots: q.slotAvailability(date), ai: aiState || null, aiMaxLen: ai.MAX_LEN, reschedule: reschedule || null
   });
 }
 
@@ -35,7 +36,21 @@ router.get("/schedule", (req, res) => {
     const own = db.prepare("SELECT id FROM appointments WHERE id = ? AND user_id = ? AND status = 'booked'").get(req.query.reschedule, req.session.user.id);
     if (own) reschedule = own.id;
   }
-  renderSchedule(res, date, 200, reschedule);
+  renderSchedule(res, date, null, 200, reschedule);
+});
+
+// AI-assisted feature: suggest ONE open slot from a short free-text preference. It never books anything.
+router.post("/schedule/suggest", async (req, res, next) => {
+  try {
+    const date = q.today();
+    const pref = ai.cleanPreference(req.body.preference);
+    if (!pref.ok) return renderSchedule(res, date, { preference: String(req.body.preference || "").slice(0, ai.MAX_LEN), error: pref.message }, 400);
+    if (ai.tooSoon(req.session.user.id)) {
+      return renderSchedule(res, date, { preference: pref.text, error: "Please wait a few seconds before asking again." }, 429);
+    }
+    const result = await ai.suggestSlot(pref.text, q.upcomingOpenSlots(), q.today());
+    renderSchedule(res, date, { preference: pref.text, result });
+  } catch (err) { next(err); }
 });
 
 router.post("/schedule", (req, res) => {

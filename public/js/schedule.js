@@ -8,11 +8,6 @@ const onlyAvailable = document.getElementById("onlyAvailable");
 const cards = document.querySelectorAll(".slot-card");
 
 function pad(n) { return String(n).padStart(2, "0"); }
-// 24-hour minutes-from-midnight -> "1:10 PM"
-function to12h(total) {
-  const h = Math.floor(total / 60) % 24;
-  return (h % 12 || 12) + ":" + pad(total % 60) + " " + (h >= 12 ? "PM" : "AM");
-}
 
 // Dynamic feature: estimated start time = slot time + (patients already booked x 10 min)
 cards.forEach(function (card) {
@@ -21,7 +16,7 @@ cards.forEach(function (card) {
   if (card.dataset.available === "0") { est.textContent = ""; return; }
   const parts = card.dataset.time.split(":");
   const total = Number(parts[0]) * 60 + Number(parts[1]) + booked * MINUTES_PER_PATIENT;
-  est.textContent = "Estimated start: " + to12h(total);
+  est.textContent = "Estimated start: " + pad(Math.floor(total / 60)) + ":" + pad(total % 60);
 });
 
 // Event: filter slots when the checkbox changes
