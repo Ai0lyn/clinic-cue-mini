@@ -1,4 +1,6 @@
 require("dotenv").config();
+// Hosts like Render run on UTC. Use the clinic's local time so "today" and "slot already passed" are correct.
+process.env.TZ = process.env.APP_TZ || "Asia/Manila";
 const express = require("express");
 const session = require("express-session");
 const path = require("path");
