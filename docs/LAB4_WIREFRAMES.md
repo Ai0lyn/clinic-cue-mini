@@ -31,9 +31,6 @@
 | Navbar                               |
 +--------------------------------------+
 | Book a Check-up Slot                 |
-| [AI] When would you like to come?    |
-| [__________________] [Suggest]       |
-| (AI notice: may be wrong)            |
 | Date: [____]  [Show slots]           |
 | [ ] Hide full or passed slots        |
 | +-----+ +-----+ +-----+ +-----+      |
@@ -80,7 +77,7 @@
    |        |            |         |
 SERVICES  ABOUT        LOGIN    REGISTER
    |                     |
-   +--> (patient) --> MY QUEUE <--> SCHEDULE (book / AI suggest)
+   +--> (patient) --> MY QUEUE <--> SCHEDULE (book / reschedule)
    |                     |
    |                  RECORDS
    |
