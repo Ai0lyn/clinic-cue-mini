@@ -19,6 +19,7 @@ if (isProd) app.set("trust proxy", 1);   // needed for secure cookies behind a h
 app.disable("x-powered-by");
 
 app.set("view engine", "ejs");
+app.locals.fmtTime = q.fmtTime;
 app.set("views", path.join(__dirname, "views"));
 
 // Lab 8: simple request log (time, method, URL, status, duration). Static files are served before this line.
@@ -62,7 +63,7 @@ app.get("/", async (req, res, next) => {
        ORDER BY slot_date, slot_time LIMIT 1`
     ).get(req.session.user.id, q.today());
     if (a) {
-      queue = { appointment: `${a.slot_date} at ${a.slot_time}`, position: a.slot_date === q.today() ? q.positionOf(a) : null };
+      queue = { appointment: `${a.slot_date} at ${q.fmtTime(a.slot_time)}`, position: a.slot_date === q.today() ? q.positionOf(a) : null };
     }
   }
   const holidays = await getUpcomingHolidays();   // Lab 9: external API data

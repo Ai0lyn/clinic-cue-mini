@@ -46,7 +46,7 @@ router.get("/checkin/:token", (req, res) => {
   else if (a.status !== "booked") flash = { type: "warning", text: `${a.name}: booking status is "${a.status}".` };
   else {
     db.prepare("UPDATE appointments SET status = 'checked_in' WHERE id = ?").run(a.id);
-    flash = { type: "success", text: `Verified and checked in: ${a.name} (${a.slot_time}).` };
+    flash = { type: "success", text: `Verified and checked in: ${a.name} (${q.fmtTime(a.slot_time)}).` };
   }
   req.session.flash = flash;
   res.redirect("/staff");
