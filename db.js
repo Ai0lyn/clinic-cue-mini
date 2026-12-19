@@ -32,7 +32,40 @@ CREATE TABLE IF NOT EXISTS appointments (
   qr_token TEXT NOT NULL UNIQUE,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS notices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 `);
+
+// Short check-in code (e.g. K7M4QX) typed by staff when scanning is not possible.
+// Added with ALTER TABLE so databases created before this feature keep working.
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no 0/O/1/I to avoid look-alike mistakes
+function newShortCode() {
+  const crypto = require("crypto");
+  for (;;) {
+    let c = "";
+    for (let i = 0; i < 6; i++) c += ALPHABET[crypto.randomInt(ALPHABET.length)];
+    if (!db.prepare("SELECT 1 FROM appointments WHERE short_code = ?").get(c)) return c;
+  }
+}
+if (!db.prepare("PRAGMA table_info(appointments)").all().some((col) => col.name === "short_code")) {
+  db.exec("ALTER TABLE appointments ADD COLUMN short_code TEXT");
+}
+db.prepare("SELECT id FROM appointments WHERE short_code IS NULL").all()
+  .forEach((r) => db.prepare("UPDATE appointments SET short_code = ? WHERE id = ?").run(newShortCode(), r.id));
+db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_appointments_short_code ON appointments(short_code)");
+db.newShortCode = newShortCode;
+
+// Seed one default notice (staff can edit or delete it from /staff/notices).
+if (!db.prepare("SELECT 1 FROM notices LIMIT 1").get()) {
+  db.prepare("INSERT INTO notices (title, body) VALUES (?, ?)").run(
+    "Please arrive ahead of your scheduled appointment.",
+    "Patients who arrive late, or who are not present when their name is called, may be skipped in the queue or marked absent, and may need to book a new slot. Arriving early and checking in with your QR code helps keep the queue moving for everyone."
+  );
+}
 
 // Seed one staff account (from .env) so the staff side can be tested.
 const staffId = process.env.STAFF_PATIENT_ID || "staff01";

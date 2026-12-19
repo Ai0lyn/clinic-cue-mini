@@ -44,12 +44,20 @@ if (registerForm) {
 
 const loginForm = document.getElementById("loginForm");
 if (loginForm) {
+  const id = document.getElementById("patient_id");
+  const pw = document.getElementById("password");
+  const idErr = document.getElementById("loginIdError");
+  const pwErr = document.getElementById("loginPasswordError");
+  function checkLogin() {
+    const idOk = id.value.trim() !== "";
+    const pwOk = pw.value !== "";
+    showError(id, idErr, idOk ? "" : "Enter your Patient ID.");
+    showError(pw, pwErr, pwOk ? "" : "Enter your password.");
+    return idOk && pwOk;
+  }
+  id.addEventListener("blur", checkLogin);
+  pw.addEventListener("blur", checkLogin);
   loginForm.addEventListener("submit", function (event) {
-    const id = document.getElementById("patient_id");
-    const pw = document.getElementById("password");
-    if (id.value.trim() === "" || pw.value === "") {
-      event.preventDefault();
-      alert("Please enter your Patient ID and password.");
-    }
+    if (!checkLogin()) event.preventDefault();
   });
 }

@@ -1,0 +1,42 @@
+<%- include("partials/head", { title: "Clinic Notices" }) %>
+<%- include("partials/navbar", { active: "notices" }) %>
+
+<h1 class="h3 mb-3">Clinic Notices</h1>
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5"><%= editing ? "Edit notice" : "Post a new notice" %></h2>
+  <form method="post" action="<%= editing ? '/staff/notices/' + editing.id : '/staff/notices' %>" novalidate>
+    <div class="mb-3">
+      <label for="title" class="form-label">Title</label>
+      <input class="form-control <%= errors.title ? 'is-invalid' : '' %>" id="title" name="title" maxlength="80" value="<%= form.title %>" required>
+      <div class="invalid-feedback"><%= errors.title %></div>
+    </div>
+    <div class="mb-3">
+      <label for="body" class="form-label">Message</label>
+      <textarea class="form-control <%= errors.body ? 'is-invalid' : '' %>" id="body" name="body" rows="3" maxlength="500" required><%= form.body %></textarea>
+      <div class="invalid-feedback"><%= errors.body %></div>
+    </div>
+    <button class="btn btn-primary"><%= editing ? "Save changes" : "Post notice" %></button>
+    <% if (editing) { %><a class="btn btn-outline-secondary" href="/staff/notices">Cancel</a><% } %>
+  </form>
+</div></div>
+
+<div class="table-responsive">
+<table class="table table-striped bg-white align-middle">
+  <thead><tr><th>Title</th><th>Message</th><th>Posted</th><th></th></tr></thead>
+  <tbody>
+  <% list.forEach(n => { %>
+    <tr>
+      <td class="fw-semibold"><%= n.title %></td>
+      <td class="small"><%= n.body %></td>
+      <td class="small text-nowrap"><%= n.created_at %></td>
+      <td class="text-nowrap">
+        <a class="btn btn-outline-primary btn-sm" href="/staff/notices?edit=<%= n.id %>">Edit</a>
+        <form method="post" action="/staff/notices/<%= n.id %>/delete" class="d-inline"><button class="btn btn-outline-danger btn-sm">Delete</button></form>
+      </td>
+    </tr>
+  <% }) %>
+  <% if (!list.length) { %><tr><td colspan="4" class="text-center text-muted">No notices. Nothing is shown on the Home page.</td></tr><% } %>
+  </tbody>
+</table>
+</div>
+<%- include("partials/footer") %>

@@ -20,10 +20,11 @@
     <form method="post" action="/staff/call-next" class="mt-2"><button class="btn btn-primary">Call next patient</button></form>
   </div></div></div>
   <div class="col-12 col-md-6"><div class="card"><div class="card-body">
-    <h2 class="h6">Verify QR (manual)</h2>
-    <p class="small text-muted mb-2">Scanning with a phone camera opens the check-in link automatically. If that fails, paste the code here.</p>
+    <h2 class="h6">Verify QR</h2>
+    <button type="button" class="btn btn-primary mb-2 w-100" data-bs-toggle="modal" data-bs-target="#scanModal">&#128247; Scan patient QR</button>
+    <p class="small text-muted mb-2">If scanning is not possible, type the patient's check-in code here.</p>
     <form method="post" action="/staff/checkin" class="d-flex gap-2">
-      <input class="form-control" name="token" placeholder="QR token or link" required>
+      <input class="form-control" name="token" placeholder="Check-in code, e.g. K7M-4QX" autocomplete="off" autocapitalize="characters" required>
       <button class="btn btn-outline-primary">Check in</button>
     </form>
   </div></div></div>
@@ -61,4 +62,17 @@
   </tbody>
 </table>
 </div>
+
+<div class="modal fade" id="scanModal" tabindex="-1" aria-labelledby="scanTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h5" id="scanTitle">Scan patient QR code</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <video id="scanVideo" class="w-100 rounded bg-dark" playsinline muted style="max-height:60vh"></video>
+      <div id="scanMessage" class="small mt-2 text-muted" aria-live="polite"></div>
+      <form id="scanForm" method="post" action="/staff/checkin"><input type="hidden" name="token" id="scanToken"></form>
+    </div>
+  </div></div>
+</div>
+<script src="/js/scan.js"></script>
 <%- include("partials/footer") %>

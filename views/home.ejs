@@ -47,13 +47,17 @@
     <% } %>
 <% } %>
 
+<% if (notices.length) { %>
 <section class="mt-4">
-    <h2 class="h5">Clinic Notice</h2>
-    <div class="alert alert-warning mb-0" role="note">
-        <div class="fw-semibold">Please arrive ahead of your scheduled appointment.</div>
-        <div class="small">Patients who arrive late, or who are not present when their name is called, may be skipped in the queue or marked absent, and may need to book a new slot. Arriving early and checking in with your QR code helps keep the queue moving for everyone.</div>
+    <h2 class="h5">Clinic Notices</h2>
+    <% notices.forEach(n => { %>
+    <div class="alert alert-warning" role="note">
+        <div class="fw-semibold"><%= n.title %></div>
+        <div class="small"><%= n.body %></div>
     </div>
+    <% }); %>
 </section>
+<% } %>
 
 <section class="mt-4">
     <h2 class="h5">Upcoming Public Holidays <small class="text-muted">(Philippines)</small></h2>

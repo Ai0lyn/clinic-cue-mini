@@ -14,10 +14,12 @@
                     <div class="mb-3">
                         <label for="patient_id" class="form-label">Patient ID</label>
                         <input type="text" class="form-control" id="patient_id" name="patient_id" autocapitalize="none" autocorrect="off" spellcheck="false" required autocomplete="username">
+                        <div class="invalid-feedback" id="loginIdError"></div>
                     </div>
                     <div class="mb-3">
                         <label for="password" class="form-label">Password</label>
                         <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+                        <div class="invalid-feedback" id="loginPasswordError"></div>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">Log in</button>
                 </form>

@@ -3,8 +3,14 @@
   "version": "1.0.0",
   "description": "Clinic Cue - CS106 Mini Project (QR-enabled check-in and queue verification)",
   "main": "app.js",
-  "engines": { "node": ">=22.13" },
-  "scripts": { "start": "node app.js" },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node app.js",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.js"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "dotenv": "^16.4.5",

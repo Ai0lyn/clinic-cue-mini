@@ -1,0 +1,69 @@
+<%- include("partials/head", { title: "Reports" }) %>
+<%- include("partials/navbar", { active: "reports" }) %>
+
+<%
+  const colors = { done: "bg-success", absent: "bg-secondary", cancelled: "bg-danger", pending: "bg-primary" };
+  const labels = { done: "Done", absent: "Absent", cancelled: "Cancelled", pending: "Pending" };
+  const keys = ["done", "absent", "cancelled", "pending"];
+%>
+
+<h1 class="h3 mb-3">Reports and Graphs</h1>
+<form method="get" action="/staff/reports" class="row g-2 mb-4">
+  <div class="col-6 col-md-3"><label class="form-label" for="month">Month</label>
+    <input type="month" class="form-control" id="month" name="month" value="<%= month %>"></div>
+  <div class="col-6 col-md-2"><label class="form-label" for="year">Year</label>
+    <input type="number" class="form-control" id="year" name="year" min="2000" max="2100" value="<%= year %>"></div>
+  <div class="col-12 col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Show</button></div>
+</form>
+
+<% [["Month " + month, monthStats], ["Year " + year, yearStats]].forEach(pair => { const label = pair[0], st = pair[1]; %>
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5"><%= label %></h2>
+  <% if (!st.total) { %>
+    <p class="text-muted mb-0">No appointments in this period.</p>
+  <% } else { %>
+    <p class="mb-2"><strong><%= st.total %></strong> appointments &middot; <strong><%= st.patients %></strong> patients
+      <% if (st.attendance !== null) { %> &middot; Attendance rate <strong><%= st.attendance %>%</strong> <small class="text-muted">(done / done + absent)</small><% } %></p>
+    <div class="progress mb-3" style="height:1.5rem" role="img" aria-label="Appointment status percentages">
+      <% keys.forEach(k => { if (st.pct[k] > 0) { %><div class="progress-bar <%= colors[k] %>" style="width:<%= st.pct[k] %>%"><%= st.pct[k] %>%</div><% } }) %>
+    </div>
+    <% keys.forEach(k => { %>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge <%= colors[k] %>" style="min-width:5.5rem"><%= labels[k] %></span>
+        <div class="progress flex-grow-1" style="height:.8rem"><div class="progress-bar <%= colors[k] %>" style="width:<%= st.pct[k] %>%"></div></div>
+        <span class="small text-nowrap" style="min-width:6.5rem"><%= st[k] %> (<%= st.pct[k] %>%)</span>
+      </div>
+    <% }) %>
+  <% } %>
+</div></div>
+<% }) %>
+
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5">Appointments per month in <%= year %></h2>
+  <div class="d-flex flex-wrap gap-2 small mb-2">
+    <% keys.forEach(k => { %><span><span class="badge <%= colors[k] %>">&nbsp;</span> <%= labels[k] %></span><% }) %>
+  </div>
+  <div class="d-flex align-items-end gap-1" style="height:180px" role="img" aria-label="Bar chart of appointments per month">
+    <% months.forEach(m => { %>
+      <div class="flex-fill d-flex flex-column justify-content-end align-items-stretch h-100" title="<%= m.label %>: <%= m.total %> appointments">
+        <div class="text-center small"><%= m.total || '' %></div>
+        <div class="d-flex flex-column-reverse" style="height:<%= Math.round((m.total / maxMonth) * 140) %>px">
+          <% keys.forEach(k => { if (m[k]) { %><div class="<%= colors[k] %>" style="height:<%= (m[k] / m.total) * 100 %>%"></div><% } }) %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+  <div class="d-flex gap-1 small text-center text-muted">
+    <% months.forEach(m => { %><div class="flex-fill"><%= m.label.charAt(0) %></div><% }) %>
+  </div>
+  <div class="table-responsive mt-3">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Month</th><th>Total</th><th>Done %</th><th>Absent %</th><th>Cancelled %</th><th>Pending %</th></tr></thead>
+      <tbody>
+        <% months.forEach(m => { %><tr><td><%= m.label %></td><td><%= m.total %></td><td><%= m.pct.done %></td><td><%= m.pct.absent %></td><td><%= m.pct.cancelled %></td><td><%= m.pct.pending %></td></tr><% }) %>
+      </tbody>
+    </table>
+  </div>
+</div></div>
+<a href="/staff" class="btn btn-outline-secondary">Back to Staff Queue</a>
+<%- include("partials/footer") %>

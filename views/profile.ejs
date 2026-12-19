@@ -1,0 +1,51 @@
+<%- include("partials/head", { title: "My Profile" }) %>
+<%- include("partials/navbar", { active: "profile" }) %>
+
+<h1 class="h3 mb-3">My Profile</h1>
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Update details</h2>
+      <form method="post" action="/profile" novalidate>
+        <div class="mb-3">
+          <label for="patient_id" class="form-label">Patient ID <small class="text-muted">(your login ID)</small></label>
+          <input class="form-control <%= errors.patient_id ? 'is-invalid' : '' %>" id="patient_id" name="patient_id" value="<%= form.patient_id %>" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+          <div class="invalid-feedback"><%= errors.patient_id %></div>
+        </div>
+        <div class="mb-3">
+          <label for="name" class="form-label">Full Name</label>
+          <input class="form-control <%= errors.name ? 'is-invalid' : '' %>" id="name" name="name" value="<%= form.name %>" required>
+          <div class="invalid-feedback"><%= errors.name %></div>
+        </div>
+        <div class="mb-3">
+          <label for="current_password" class="form-label">Current password <small class="text-muted">(needed to change Patient ID or password)</small></label>
+          <input type="password" class="form-control <%= errors.current_password ? 'is-invalid' : '' %>" id="current_password" name="current_password" autocomplete="current-password">
+          <div class="invalid-feedback"><%= errors.current_password %></div>
+        </div>
+        <div class="mb-3">
+          <label for="new_password" class="form-label">New password <small class="text-muted">(leave blank to keep)</small></label>
+          <input type="password" class="form-control <%= errors.new_password ? 'is-invalid' : '' %>" id="new_password" name="new_password" autocomplete="new-password">
+          <div class="invalid-feedback"><%= errors.new_password %></div>
+        </div>
+        <button class="btn btn-primary">Save changes</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card border-danger"><div class="card-body">
+      <h2 class="h5 text-danger">Delete account</h2>
+      <p class="small">This permanently deletes your account and all your appointments. It cannot be undone.</p>
+      <form method="post" action="/profile/delete" novalidate>
+        <div class="mb-3">
+          <label for="confirm_password" class="form-label">Enter your password to confirm</label>
+          <input type="password" class="form-control <%= errors.confirm_password ? 'is-invalid' : '' %>" id="confirm_password" name="confirm_password" autocomplete="current-password" required>
+          <div class="invalid-feedback"><%= errors.confirm_password %></div>
+        </div>
+        <button class="btn btn-outline-danger">Delete my account</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+<a href="/" class="btn btn-outline-secondary mt-4">Return To Home</a>
+
+<%- include("partials/footer") %>

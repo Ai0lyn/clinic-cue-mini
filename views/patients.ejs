@@ -1,0 +1,33 @@
+<%- include("partials/head", { title: "Patients" }) %>
+<%- include("partials/navbar", { active: "patients" }) %>
+
+<h1 class="h3 mb-3">Patients</h1>
+<div class="table-responsive">
+<table class="table table-striped bg-white align-middle">
+  <thead><tr><th>Patient ID</th><th>Name</th><th>Visits</th><th></th></tr></thead>
+  <tbody>
+  <% patients.forEach(p => { %>
+    <tr>
+      <td>
+        <form id="pf<%= p.id %>" method="post" action="/staff/patients/<%= p.id %>"></form>
+        <label class="visually-hidden" for="pid<%= p.id %>">Patient ID</label>
+        <input form="pf<%= p.id %>" class="form-control form-control-sm" id="pid<%= p.id %>" name="patient_id" value="<%= p.patient_id %>" pattern="[A-Za-z0-9\-]{4,20}" maxlength="20" autocapitalize="none" required>
+      </td>
+      <td>
+        <label class="visually-hidden" for="name<%= p.id %>">Name</label>
+        <input form="pf<%= p.id %>" class="form-control form-control-sm" id="name<%= p.id %>" name="name" value="<%= p.name %>" minlength="2" maxlength="60" required>
+      </td>
+      <td><%= p.visits %></td>
+      <td class="text-nowrap">
+        <button form="pf<%= p.id %>" class="btn btn-outline-primary btn-sm">Save</button>
+        <form method="post" action="/staff/patients/<%= p.id %>/delete" onsubmit="return confirm('Delete this patient and all their appointments?');">
+          <button class="btn btn-outline-danger btn-sm">Delete</button>
+        </form>
+      </td>
+    </tr>
+  <% }) %>
+  <% if (!patients.length) { %><tr><td colspan="4" class="text-center text-muted">No registered patients yet.</td></tr><% } %>
+  </tbody>
+</table>
+</div>
+<%- include("partials/footer") %>

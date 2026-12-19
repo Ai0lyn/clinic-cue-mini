@@ -30,11 +30,13 @@
         <div class="text-center mb-2">
           <img src="<%= a.qr %>" alt="QR code for check-in" class="img-fluid">
           <div class="small text-muted">Show this to clinic staff to check in.</div>
-          <div class="small text-break">Code: <code><%= a.qr_token %></code></div>
+          <div class="mt-1">Check-in code: <strong class="fs-5 font-monospace"><%= a.short_code.slice(0, 3) %>-<%= a.short_code.slice(3) %></strong></div>
+          <div class="small text-muted">Use this if the QR cannot be scanned.</div>
         </div>
       <% } %>
       <% if (a.status === "booked") { %>
-        <form method="post" action="/appointments/<%= a.id %>/cancel"><button class="btn btn-outline-danger btn-sm">Cancel</button></form>
+        <a class="btn btn-outline-primary btn-sm" href="/schedule?reschedule=<%= a.id %>&date=<%= a.slot_date %>">Reschedule</a>
+        <form method="post" action="/appointments/<%= a.id %>/cancel" class="d-inline"><button class="btn btn-outline-danger btn-sm">Cancel</button></form>
       <% } %>
     </div></div>
   </div>

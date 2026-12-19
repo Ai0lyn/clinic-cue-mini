@@ -6,6 +6,12 @@ const router = express.Router();
 
 router.use(apiLogin);
 
+// Reject non-numeric ids (e.g. /api/appointments/abc) with 400 before any query runs.
+router.param("id", (req, res, next, id) => {
+  if (!/^\d+$/.test(id)) return res.status(400).json({ error: "id must be a positive whole number." });
+  next();
+});
+
 const publicFields = (a) => ({
   id: a.id, user_id: a.user_id, slot_date: a.slot_date, slot_time: a.slot_time,
   status: a.status, position: q.positionOf(a)
@@ -41,9 +47,11 @@ router.patch("/appointments/:id/status", apiRole("staff"), (req, res) => {
   if (!["done", "absent"].includes(req.body.status)) {
     return res.status(400).json({ error: 'status must be "done" or "absent".' });
   }
-  const info = db.prepare("UPDATE appointments SET status = ? WHERE id = ?").run(req.body.status, req.params.id);
-  if (!info.changes) return res.status(404).json({ error: "Appointment not found." });
-  res.json(publicFields(db.prepare("SELECT * FROM appointments WHERE id = ?").get(req.params.id)));
+  const a = db.prepare("SELECT * FROM appointments WHERE id = ?").get(req.params.id);
+  if (!a) return res.status(404).json({ error: "Appointment not found." });
+  if (["done", "absent", "cancelled"].includes(a.status)) return res.status(409).json({ error: `Appointment is already ${a.status}.` });
+  db.prepare("UPDATE appointments SET status = ? WHERE id = ?").run(req.body.status, a.id);
+  res.json(publicFields(db.prepare("SELECT * FROM appointments WHERE id = ?").get(a.id)));
 });
 
 // DELETE /api/appointments/:id  (patient cancels own booked slot)

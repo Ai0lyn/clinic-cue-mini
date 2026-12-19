@@ -1,0 +1,76 @@
+<%- include("partials/head", { title: "Patient Records" }) %>
+<%- include("partials/navbar", { active: "srecords" }) %>
+
+<h1 class="h3 mb-3">Patient Records</h1>
+
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5"><%= editing ? "Edit record" : "Add a record" %></h2>
+  <form method="post" action="<%= editing ? '/staff/records/' + editing.id : '/staff/records' %>" class="row g-3" novalidate>
+    <div class="col-12 col-md-6">
+      <label for="user_id" class="form-label">Patient</label>
+      <select class="form-select <%= errors.user_id ? 'is-invalid' : '' %>" id="user_id" name="user_id" required>
+        <option value="">-- Choose a patient --</option>
+        <% patients.forEach(p => { %><option value="<%= p.id %>" <%= String(p.id) === form.user_id ? 'selected' : '' %>><%= p.name %> (<%= p.patient_id %>)</option><% }) %>
+      </select>
+      <div class="invalid-feedback"><%= errors.user_id %></div>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="slot_date" class="form-label">Date</label>
+      <input type="date" class="form-control <%= errors.slot_date ? 'is-invalid' : '' %>" id="slot_date" name="slot_date" value="<%= form.slot_date %>" required>
+      <div class="invalid-feedback"><%= errors.slot_date %></div>
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="slot_time" class="form-label">Time</label>
+      <select class="form-select <%= errors.slot_time ? 'is-invalid' : '' %>" id="slot_time" name="slot_time">
+        <% slots.forEach(t => { %><option <%= t === form.slot_time ? 'selected' : '' %>><%= t %></option><% }) %>
+      </select>
+      <div class="invalid-feedback"><%= errors.slot_time %></div>
+    </div>
+    <div class="col-12 col-md-2">
+      <label for="status" class="form-label">Status</label>
+      <select class="form-select <%= errors.status ? 'is-invalid' : '' %>" id="status" name="status">
+        <% statuses.forEach(st => { %><option value="<%= st %>" <%= st === form.status ? 'selected' : '' %>><%= st.replace('_', ' ') %></option><% }) %>
+      </select>
+      <div class="invalid-feedback"><%= errors.status %></div>
+    </div>
+    <div class="col-12">
+      <button class="btn btn-primary"><%= editing ? "Save changes" : "Add record" %></button>
+      <% if (editing) { %><a class="btn btn-outline-secondary" href="/staff/records">Cancel</a><% } %>
+    </div>
+  </form>
+</div></div>
+
+<form method="get" action="/staff/records" class="row g-2 mb-3">
+  <div class="col-12 col-md-4"><label class="visually-hidden" for="search">Search</label>
+    <input class="form-control" id="search" name="search" placeholder="Search name or Patient ID" value="<%= filters.search %>"></div>
+  <div class="col-6 col-md-3"><label class="visually-hidden" for="fstatus">Status</label>
+    <select class="form-select" id="fstatus" name="status"><option value="">All statuses</option>
+      <% statuses.forEach(st => { %><option value="<%= st %>" <%= st === filters.status ? 'selected' : '' %>><%= st.replace('_', ' ') %></option><% }) %></select></div>
+  <div class="col-6 col-md-3"><label class="visually-hidden" for="fdate">Date</label>
+    <input type="date" class="form-control" id="fdate" name="date" value="<%= filters.date %>"></div>
+  <div class="col-12 col-md-2 d-flex gap-2"><button class="btn btn-outline-primary flex-fill">Filter</button><a class="btn btn-outline-secondary" href="/staff/records">Clear</a></div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped bg-white align-middle">
+  <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Status</th><th>Code</th><th></th></tr></thead>
+  <tbody>
+  <% list.forEach(a => { %>
+    <tr>
+      <td class="text-nowrap"><%= a.slot_date %></td>
+      <td><%= a.slot_time %></td>
+      <td><%= a.name %> <small class="text-muted"><%= a.patient_id %></small></td>
+      <td><span class="badge text-bg-secondary"><%= a.status.replace('_', ' ') %></span></td>
+      <td class="font-monospace small"><%= a.short_code ? a.short_code.slice(0, 3) + '-' + a.short_code.slice(3) : '' %></td>
+      <td class="text-nowrap">
+        <a class="btn btn-outline-primary btn-sm" href="/staff/records?edit=<%= a.id %>">Edit</a>
+        <form method="post" action="/staff/records/<%= a.id %>/delete" class="d-inline" onsubmit="return confirm('Delete this record?');"><button class="btn btn-outline-danger btn-sm">Delete</button></form>
+      </td>
+    </tr>
+  <% }) %>
+  <% if (!list.length) { %><tr><td colspan="6" class="text-center text-muted">No records found.</td></tr><% } %>
+  </tbody>
+</table>
+</div>
+<p class="small text-muted">Showing up to 200 newest records.</p>
+<%- include("partials/footer") %>

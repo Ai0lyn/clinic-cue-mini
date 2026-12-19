@@ -18,10 +18,15 @@
                     <li><a class="dropdown-item <%= active === 'schedule' ? 'active' : '' %>" href="/schedule">Schedule and Book</a></li>
                     <li><a class="dropdown-item <%= active === 'queue' ? 'active' : '' %>" href="/my-queue">My Queue</a></li>
                     <li><a class="dropdown-item <%= active === 'records' ? 'active' : '' %>" href="/records">My Records</a></li>
+                    <li><a class="dropdown-item <%= active === 'profile' ? 'active' : '' %>" href="/profile">My Profile</a></li>
                     <li><hr class="dropdown-divider"></li>
                 <% } %>
                 <% if (user && user.role === "staff") { %>
                     <li><a class="dropdown-item <%= active === 'staff' ? 'active' : '' %>" href="/staff">Staff Queue</a></li>
+                    <li><a class="dropdown-item <%= active === 'srecords' ? 'active' : '' %>" href="/staff/records">Patient Records</a></li>
+                    <li><a class="dropdown-item <%= active === 'reports' ? 'active' : '' %>" href="/staff/reports">Reports</a></li>
+                    <li><a class="dropdown-item <%= active === 'notices' ? 'active' : '' %>" href="/staff/notices">Clinic Notices</a></li>
+                    <li><a class="dropdown-item <%= active === 'patients' ? 'active' : '' %>" href="/staff/patients">Patients</a></li>
                     <li><hr class="dropdown-divider"></li>
                 <% } %>
                 <% if (user) { %>

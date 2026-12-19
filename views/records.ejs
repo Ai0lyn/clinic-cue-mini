@@ -6,7 +6,7 @@
 <div class="table-responsive">
     <table class="table table-striped align-middle">
         <thead class="table-primary">
-            <tr><th>Date</th><th>Time</th><th>Status</th></tr>
+            <tr><th>Date</th><th>Time</th><th>Status</th><th></th></tr>
         </thead>
         <tbody>
             <% records.forEach(r => { %>
@@ -14,10 +14,11 @@
                     <td><%= r.date %></td>
                     <td><%= r.time %></td>
                     <td><span class="badge <%= r.badge %>"><%= r.label %></span></td>
+                    <td class="text-end"><% if (r.cancelled) { %><form method="post" action="/appointments/<%= r.id %>/delete" class="d-inline"><button class="btn btn-outline-danger btn-sm">Remove</button></form><% } %></td>
                 </tr>
             <% }); %>
             <% if (!records.length) { %>
-                <tr><td colspan="3" class="text-center text-muted">No appointments yet.</td></tr>
+                <tr><td colspan="4" class="text-center text-muted">No appointments yet.</td></tr>
             <% } %>
         </tbody>
     </table>
