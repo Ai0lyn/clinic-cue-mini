@@ -8,6 +8,7 @@ const { getUpcomingHolidays } = require("./lib/externalApi");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const clock = require("./lib/clock");
 const isProd = process.env.NODE_ENV === "production";
 
 // Lab 12: refuse to start in production with a missing or default secret.
@@ -17,6 +18,7 @@ if (isProd && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.startsW
 }
 if (isProd) app.set("trust proxy", 1);   // needed for secure cookies behind a hosting proxy
 app.disable("x-powered-by");
+app.locals.fmtTime = clock.fmtTime;   // 12-hour times in every view: <%= fmtTime("13:00") %> -> 1:00 PM
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -62,7 +64,7 @@ app.get("/", async (req, res, next) => {
        ORDER BY slot_date, slot_time LIMIT 1`
     ).get(req.session.user.id, q.today());
     if (a) {
-      queue = { appointment: `${a.slot_date} at ${a.slot_time}`, position: a.slot_date === q.today() ? q.positionOf(a) : null };
+      queue = { appointment: `${a.slot_date} at ${clock.fmtTime(a.slot_time)}`, position: a.slot_date === q.today() ? q.positionOf(a) : null };
     }
   }
   const holidays = await getUpcomingHolidays();   // Lab 9: external API data

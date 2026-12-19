@@ -9,7 +9,7 @@
 <% appointments.forEach(a => { %>
   <div class="col-12 col-md-6 col-lg-4">
     <div class="card h-100"><div class="card-body">
-      <h2 class="h5"><%= a.slot_date %> &middot; <%= a.slot_time %></h2>
+      <h2 class="h5"><%= a.slot_date %> &middot; <%= fmtTime(a.slot_time) %></h2>
       <% if (a.status === "booked" && a.minutesLeft > 0 && a.position === null) { %><p class="text-muted small mb-2">Starts in <%= a.gapText %></p><% } %>
       <p>Status: <span class="badge text-bg-secondary"><%= a.status.replace('_', ' ') %></span></p>
       <% if (a.status === "called") { %>

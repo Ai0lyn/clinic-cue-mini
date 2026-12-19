@@ -23,7 +23,7 @@
   <% slots.forEach(s => { %>
     <div class="col-6 col-md-4 col-lg-3">
       <div class="card h-100 slot-card" data-time="<%= s.time %>" data-booked="<%= capacity - s.left %>" data-available="<%= (s.left && !s.past) ? 1 : 0 %>"><div class="card-body text-center d-flex flex-column">
-        <h2 class="h5"><%= s.time %></h2>
+        <h2 class="h5"><%= fmtTime(s.time) %></h2>
         <p class="mb-2 <%= s.past ? 'text-muted' : (s.left ? 'text-success' : 'text-danger') %>"><%= s.past ? 'Passed' : (s.left ? s.left + ' left' : 'Full') %></p>
         <p class="small text-muted est-start mb-2" style="min-height:1.5em" aria-live="polite"></p>
         <form method="post" action="<%= reschedule ? '/appointments/' + reschedule + '/reschedule' : '/schedule' %>" class="mt-auto">

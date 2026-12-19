@@ -4,6 +4,7 @@ const QRCode = require("qrcode");
 const db = require("../db");
 const { requireRole } = require("../middleware/auth");
 const q = require("../lib/queue");
+const clock = require("../lib/clock");
 const router = express.Router();
 
 // Turn minutes into text like "2 hr 15 min" or "1 day 3 hr"
@@ -59,10 +60,7 @@ router.get("/my-queue", async (req, res, next) => {
     for (const a of rows) {
       const waiting = q.ACTIVE.includes(a.status);
       // Minutes until the slot (negative once the slot time has passed)
-      const [hh, mm] = a.slot_time.split(":").map(Number);
-      const slotAt = new Date(`${a.slot_date}T00:00:00`);
-      slotAt.setHours(hh, mm, 0, 0);
-      const minutesLeft = Math.round((slotAt - new Date()) / 60000);
+      const minutesLeft = clock.minutesUntil(a.slot_date, a.slot_time);
       appointments.push({
         ...a,
         minutesLeft,

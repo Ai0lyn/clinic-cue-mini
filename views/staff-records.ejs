@@ -22,7 +22,7 @@
     <div class="col-6 col-md-2">
       <label for="slot_time" class="form-label">Time</label>
       <select class="form-select <%= errors.slot_time ? 'is-invalid' : '' %>" id="slot_time" name="slot_time">
-        <% slots.forEach(t => { %><option <%= t === form.slot_time ? 'selected' : '' %>><%= t %></option><% }) %>
+        <% slots.forEach(t => { %><option value="<%= t %>" <%= t === form.slot_time ? 'selected' : '' %>><%= fmtTime(t) %></option><% }) %>
       </select>
       <div class="invalid-feedback"><%= errors.slot_time %></div>
     </div>
@@ -58,7 +58,7 @@
   <% list.forEach(a => { %>
     <tr>
       <td class="text-nowrap"><%= a.slot_date %></td>
-      <td><%= a.slot_time %></td>
+      <td class="text-nowrap"><%= fmtTime(a.slot_time) %></td>
       <td><%= a.name %> <small class="text-muted"><%= a.patient_id %></small></td>
       <td><span class="badge text-bg-secondary"><%= a.status.replace('_', ' ') %></span></td>
       <td class="font-monospace small"><%= a.short_code ? a.short_code.slice(0, 3) + '-' + a.short_code.slice(3) : '' %></td>

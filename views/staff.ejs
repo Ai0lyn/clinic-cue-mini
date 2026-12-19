@@ -20,7 +20,7 @@
   <div class="col-12 col-md-6"><div class="card"><div class="card-body">
     <h2 class="h6">Now serving</h2>
     <% if (serving) { %>
-      <p class="fs-5 mb-2"><%= serving.name %> <small class="text-muted">(<%= serving.slot_time %>)</small></p>
+      <p class="fs-5 mb-2"><%= serving.name %> <small class="text-muted">(<%= fmtTime(serving.slot_time) %>)</small></p>
       <form method="post" action="/staff/<%= serving.id %>/status" class="d-inline">
         <input type="hidden" name="status" value="done"><button class="btn btn-success btn-sm">Mark done</button></form>
     <% } else { %><p class="mb-2 text-muted">Nobody is being served.</p><% } %>
@@ -43,7 +43,7 @@
   <% list.forEach(a => { %>
     <tr>
       <% if (range === "week") { %><td class="text-nowrap"><%= a.slot_date === from ? "Today" : a.slot_date.slice(5) %></td><% } %>
-      <td><%= a.slot_time %></td>
+      <td class="text-nowrap"><%= fmtTime(a.slot_time) %></td>
       <td><%= a.name %> <small class="text-muted"><%= a.patient_id %></small></td>
       <td><span class="badge text-bg-secondary"><%= a.status.replace('_', ' ') %></span></td>
       <td>

@@ -14,6 +14,9 @@ The staff **Services** page links to everything: Staff Queue, Patient Records, P
 ## Short check-in code
 Each booking also gets a 6-character code (shown as `K7M-4QX` on My Queue). If scanning is not possible, staff type it into the manual box on the staff page. Letters are not case-sensitive, the dash is optional, and look-alike characters (0, O, 1, I) are never used. It only works for a booking that is for today and still `booked`, just like the QR. Older bookings get a code automatically when the app starts.
 
+## Time zone and time format
+All slot logic ("today", "slot passed", booking window) uses the clinic time zone, default `Asia/Manila` (change with `CLINIC_TZ`), so it is correct even when the server runs in UTC, like on Render. Times are shown in 12-hour format (1:00 PM); the database and API keep 24-hour values (`13:00`).
+
 ## CRUD summary (Lab 7)
 | Entity | Create | Read | Update | Delete |
 |---|---|---|---|---|
